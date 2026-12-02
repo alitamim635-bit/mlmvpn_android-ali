@@ -42,7 +42,7 @@ import com.v2ray.ang.ui.mobile.server.ServerVmessActivity
 import com.v2ray.ang.ui.mobile.server.ServerWireguardActivity
 import com.v2ray.ang.ui.mobile.SettingsActivity
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
-import com.v2ray.ang.ui.mobile.main.component.MainScreen
+import com.v2ray.ang.ui.mobile.main.component.JabalHomeScreen
 import com.v2ray.ang.ui.mobile.subscription.SubSettingActivity
 import com.v2ray.ang.ui.mobile.userasset.UserAssetActivity
 import com.v2ray.ang.util.LogUtil
@@ -112,7 +112,7 @@ open class MainActivity : HelperBaseComponentActivity() {
         onAction: (MainAction) -> Unit,
         onNavigate: (MainDestination) -> Unit
     ) {
-        MainScreen(viewModel, onAction, onNavigate)
+        JabalHomeScreen(viewModel, onAction, onNavigate)
     }
 
     private fun handleMainAction(action: MainAction) {
