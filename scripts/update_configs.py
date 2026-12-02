@@ -30,7 +30,7 @@ def extract(text):
     # Telegram public preview pages wrap message text in HTML. Decode entities
     # first, then collect complete share links from both plain feeds and HTML.
     text = html.unescape(text)
-    found = re.findall(r"(?:vmess|vless|trojan|ss)://[^\\s<>\\\"']+", text)
+    found = re.findall(r"(?:vmess|vless|trojan|ss)://[^\s<>\"']+", text)
     if found:
         return [link.rstrip("),.;]}") for link in found]
     try:
