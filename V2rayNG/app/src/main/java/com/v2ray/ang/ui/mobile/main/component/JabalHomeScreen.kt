@@ -112,7 +112,11 @@ fun JabalHomeScreen(
                     }
                 }
                 Spacer(Modifier.height(22.dp))
-                Button(onClick = { onNavigate(MainDestination.Subscriptions) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF17445C)), shape = RoundedCornerShape(14.dp)) {\n                    Text("مدیریت منابع سرور", color = Color.White)\n                }\n                Spacer(Modifier.height(12.dp))\n                Text("نسخه آزمایشی • رایگان", color = Color(0xFF7893A7), fontSize = 12.sp)
+                Button(onClick = { onNavigate(MainDestination.Subscriptions) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF17445C)), shape = RoundedCornerShape(14.dp)) {
+                    Text("مدیریت منابع سرور", color = Color.White)
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("نسخه آزمایشی • رایگان", color = Color(0xFF7893A7), fontSize = 12.sp)
             }
         }
     }
