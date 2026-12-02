@@ -41,6 +41,7 @@ object SettingsManager {
     fun initApp(context: Context) {
         ensureDefaultSettings()
         //ensureDefaultSubscription()
+        ensureMlmvpnFreeFeed()
         initRoutingRulesets(context)
         migrateServerListToSubscriptions()
         migrateHysteria2PinSHA256()
@@ -606,6 +607,26 @@ object SettingsManager {
                 MmkvManager.encodeSubsList(subsList)
             }
         }
+    }
+
+
+    /**
+     * Adds the project's free public subscription once, without changing user subscriptions.
+     * The feed is refreshed by the existing WorkManager subscription updater.
+     */
+    private fun ensureMlmvpnFreeFeed() {
+        val subscriptionId = "mlmvpn-free-auto"
+        if (MmkvManager.decodeSubscription(subscriptionId) != null) return
+
+        val feed = SubscriptionItem(
+            remarks = "MLMVPN - Free Auto Servers",
+            url = "https://raw.githubusercontent.com/alitamim635-bit/mlmvpn_android-ali/master/configs/sub.txt",
+            enabled = true,
+            autoUpdate = true,
+            updateInterval = 360,
+        )
+        MmkvManager.encodeSubscription(subscriptionId, feed)
+        LogUtil.i(ANG_PACKAGE, "MLMVPN free server feed added")
     }
 
 }
