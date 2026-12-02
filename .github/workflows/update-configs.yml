@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/update_configs.py"
+      - "configs/sources.txt"
+      - ".github/workflows/update-configs.yml"
 
 permissions:
   contents: write
