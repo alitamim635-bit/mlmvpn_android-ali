@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mlmvpn ali - config aggregator."""
-import base64, json, socket, sys, time, urllib.request
+import base64, html, json, re, socket, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
@@ -32,7 +32,11 @@ def extract(text):
             text = b64decode(text).decode("utf-8", "ignore")
         except Exception:
             return []
-    return [l.strip() for l in text.splitlines() if l.strip().startswith(SCHEMES)]
+    # Telegram public previews are HTML; decode entities and extract config URIs
+    # even when Telegram wraps them in markup instead of placing them at line start.
+    text = html.unescape(text)
+    found = re.findall(r"(?:vmess|vless|trojan|ss)://[^\s<>\"']+", text)
+    return [item.rstrip("),];.") for item in found]
 
 
 def host_port(link):
