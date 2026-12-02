@@ -34,7 +34,8 @@ import com.v2ray.ang.vm.MainViewModel
 @Composable
 fun JabalHomeScreen(
     viewModel: MainViewModel,
-    onAction: (MainAction) -> Unit
+    onAction: (MainAction) -> Unit,
+    onNavigate: (MainDestination) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val running = state.isRunning
@@ -111,7 +112,7 @@ fun JabalHomeScreen(
                     }
                 }
                 Spacer(Modifier.height(22.dp))
-                Text("نسخه آزمایشی • رایگان", color = Color(0xFF7893A7), fontSize = 12.sp)
+                Button(onClick = { onNavigate(MainDestination.Subscriptions) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF17445C)), shape = RoundedCornerShape(14.dp)) {\n                    Text("مدیریت منابع سرور", color = Color.White)\n                }\n                Spacer(Modifier.height(12.dp))\n                Text("نسخه آزمایشی • رایگان", color = Color(0xFF7893A7), fontSize = 12.sp)
             }
         }
     }
