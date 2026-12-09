@@ -7,6 +7,7 @@ import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.isNotNullEmpty
+import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SpeedtestManager
@@ -18,10 +19,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 
 object AutoConnectManager {
     private const val WAVE_SIZE = 20
     private const val MAX_PING_MS = 3000L
+    private const val SUB_URL =
+        "https://raw.githubusercontent.com/alitamim635-bit/mlmvpn_android-ali/master/configs/sub.txt"
     private val limiter = Semaphore(5)
 
     @Volatile
@@ -52,10 +57,35 @@ object AutoConnectManager {
         isConnected = false
     }
 
+    private fun updateSubscription(): Boolean {
+        return try {
+            val conn = URL(SUB_URL).openConnection() as HttpURLConnection
+            conn.connectTimeout = 10000
+            conn.readTimeout = 15000
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            conn.disconnect()
+            if (text.isBlank()) {
+                false
+            } else {
+                AngConfigManager.importBatchConfig(text, "", false)
+                true
+            }
+        } catch (e: Throwable) {
+            false
+        }
+    }
+
     private suspend fun findBest(context: Context): Pair<String, Long>? {
         try {
             CoreNativeManager.initCoreEnv(context)
         } catch (_: Throwable) {
+        }
+
+        log("در حال دریافت کانفیگ‌ها ...")
+        if (updateSubscription()) {
+            log("کانفیگ‌ها آپدیت شد")
+        } else {
+            log("دریافت کانفیگ ناموفق بود (فیلترشکن را چک کن)")
         }
 
         val guids = MmkvManager.decodeAllServerList()
