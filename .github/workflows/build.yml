@@ -110,3 +110,4 @@ jobs:
         body: Latest build (arm64-v8a)
         files: mlmvpn.apk
         make_latest: true
+        
