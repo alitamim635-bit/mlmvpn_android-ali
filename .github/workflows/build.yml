@@ -87,7 +87,7 @@ jobs:
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
-        ./gradlew assembleFdroidDebug
+        ./gradlew assembleFdroidDebug -PABI_FILTERS=arm64-v8a
 
     - name: Upload APKs
       uses: actions/upload-artifact@v7
@@ -95,3 +95,18 @@ jobs:
       with:
         name: apk
         path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/debug/*.apk
+
+    - name: Prepare arm64 APK
+      run: |
+        APK=$(ls ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/debug/*arm64-v8a*.apk | head -n 1)
+        echo "Using: $APK"
+        cp "$APK" ${{ github.workspace }}/mlmvpn.apk
+
+    - name: Publish to Releases
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: latest
+        name: Latest APK
+        body: Latest build (arm64-v8a)
+        files: mlmvpn.apk
+        make_latest: true
