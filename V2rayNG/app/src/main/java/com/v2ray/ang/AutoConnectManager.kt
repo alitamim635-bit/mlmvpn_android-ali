@@ -24,7 +24,10 @@ import java.net.URL
 
 object AutoConnectManager {
     private const val WAVE_SIZE = 20
+    private const val MAX_WAVES = 3
     private const val MAX_PING_MS = 3000L
+    private const val GOOD_SCORE_MS = 250L
+    private const val NON_REALITY_PENALTY_MS = 150L
     private const val SUB_URL =
         "https://raw.githubusercontent.com/alitamim635-bit/mlmvpn_android-ali/master/configs/sub.txt"
     private val limiter = Semaphore(5)
@@ -75,6 +78,15 @@ object AutoConnectManager {
         }
     }
 
+    private fun score(guid: String, ping: Long): Long {
+        val isReality = try {
+            MmkvManager.decodeServerConfig(guid)?.security == "reality"
+        } catch (e: Throwable) {
+            false
+        }
+        return if (isReality) ping else ping + NON_REALITY_PENALTY_MS
+    }
+
     private suspend fun findBest(context: Context): Pair<String, Long>? {
         try {
             CoreNativeManager.initCoreEnv(context)
@@ -94,9 +106,12 @@ object AutoConnectManager {
             return null
         }
 
-        val waves = guids.shuffled().chunked(WAVE_SIZE)
+        val waves = guids.shuffled().chunked(WAVE_SIZE).take(MAX_WAVES)
+        var best: Pair<String, Long>? = null
+        var bestScore = Long.MAX_VALUE
+
         for ((i, wave) in waves.withIndex()) {
-            log("شروع تست سرعت روی ${wave.size} سرور ...")
+            log("تست موج ${i + 1} روی ${wave.size} سرور ...")
 
             val results = coroutineScope {
                 wave.map { guid ->
@@ -104,15 +119,20 @@ object AutoConnectManager {
                 }.awaitAll()
             }
 
-            val best = results
-                .filter { it.second in 1..MAX_PING_MS }
-                .minByOrNull { it.second }
-
-            if (best != null) return best
-            log("موج ${i + 1}: هیچ سروری از تست عبور نکرد")
+            for (r in results) {
+                if (r.second in 1..MAX_PING_MS) {
+                    val s = score(r.first, r.second)
+                    if (s < bestScore) {
+                        bestScore = s
+                        best = r
+                    }
+                }
+            }
+            if (best != null && bestScore < GOOD_SCORE_MS) break
         }
-        log("هیچ سرور سالمی پیدا نشد")
-        return null
+
+        if (best == null) log("هیچ سرور سالمی پیدا نشد")
+        return best
     }
 
     private suspend fun testServer(context: Context, guid: String): Long =
@@ -139,10 +159,14 @@ object AutoConnectManager {
                 if (!configResult.status) return@withPermit -1L
 
                 RealPingExecutionLimiter.run(config.configType) {
-                    CoreNativeManager.measureOutboundDelay(
-                        configResult.content,
-                        SettingsManager.getDelayTestUrl()
-                    )
+                    val url = SettingsManager.getDelayTestUrl()
+                    val p1 = CoreNativeManager.measureOutboundDelay(configResult.content, url)
+                    if (p1 <= 0L) {
+                        p1
+                    } else {
+                        val p2 = CoreNativeManager.measureOutboundDelay(configResult.content, url)
+                        if (p2 <= 0L) -1L else maxOf(p1, p2)
+                    }
                 }
             } catch (e: Throwable) {
                 -1L
